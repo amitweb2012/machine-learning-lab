@@ -75,39 +75,27 @@ The line does not need to pass through every point. It aims to minimize a define
 
 ## 3. The mathematical model
 
-For one input feature, the model is:
+For one input feature, linear regression predicts a value using this equation:
 
-$
-
-\boxed{\hat{y} = \beta_0 + \beta_1 x}
-
-$
+<p align="center">
+  <img src="assets/formulas/linear-model.svg" alt="Predicted y equals beta zero plus beta one times x" />
+</p>
 
 | Symbol | Meaning |
 |---|---|
-| $x$ | Input feature (for example, study hours) |
-| $y$ | Actual target value |
-| $\hat{y}$ | Predicted target value |
-| $\beta_0$ | Intercept: predicted value when $x=0$ |
-| $\beta_1$ | Slope: expected change in prediction for a one-unit increase in $x$ |
+| `x` | Input feature (for example, study hours) |
+| `y` | Actual target value |
+| `ŷ` | Predicted target value |
+| `β₀` | Intercept: predicted value when x = 0 |
+| `β₁` | Slope: expected change in prediction for a one-unit increase in x |
 
 ### A small numerical example
 
 Suppose a fitted model is:
 
-$
-
-\hat{y} = 42 + 5.2x
-
-$
-
-For a student who studies for 6 hours:
-
-$
-
-\hat{y} = 42 + 5.2(6) = 73.2
-
-$
+<p align="center">
+  <img src="assets/formulas/prediction-example.svg" alt="Predicted score equals 42 plus 5.2 times 6, which equals 73.2" />
+</p>
 
 The model predicts a score of **73.2**. This is a prediction, not a guarantee or a causal claim.
 
@@ -117,6 +105,7 @@ The model predicts a score of **73.2**. This is a prediction, not a guarantee or
 - A negative slope means the predicted target decreases as the feature increases.
 - A slope close to zero means the fitted linear relationship is weak in magnitude.
 - The intercept is the model's prediction at zero input; it may not have a useful real-world interpretation if zero is outside the observed range.
+
 
 ## 4. Example data
 
@@ -149,19 +138,15 @@ The values are illustrative and created for learning. They do not represent real
 
 For every observation, the model produces a prediction. The vertical difference between the actual value and predicted value is called a **residual**:
 
-$
-
-e_i = y_i - \hat{y}_i
-
-$
+<p align="center">
+  <img src="assets/formulas/residual.svg" alt="Residual e sub i equals actual y sub i minus predicted y sub i" />
+</p>
 
 The least-squares method chooses the intercept and slope that minimize the sum of squared residuals:
 
-$
-
-\boxed{SSE = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2}
-
-$
+<p align="center">
+  <img src="assets/formulas/sse.svg" alt="Sum of squared errors equals the sum of squared actual minus predicted values" />
+</p>
 
 Squaring makes negative and positive errors contribute positively and penalizes larger errors more strongly.
 
@@ -169,82 +154,74 @@ Squaring makes negative and positive errors contribute positively and penalizes 
 
 *Each vertical dashed segment is a residual: actual value minus the line's predicted value. Least squares chooses the line that minimizes the sum of squared residuals.*
 
-For simple linear regression with an intercept, the ordinary least-squares estimates can be written as:
+For simple linear regression with an intercept, the ordinary least-squares estimates are:
 
-$
+**Slope:**
 
-\beta_1 = \frac{\sum_i(x_i-\bar{x})(y_i-\bar{y})}{\sum_i(x_i-\bar{x})^2}
+<p align="center">
+  <img src="assets/formulas/slope.svg" alt="Beta one equals covariance numerator divided by sum of squared deviations of x" />
+</p>
 
-$
+**Intercept:**
 
-$
+<p align="center">
+  <img src="assets/formulas/intercept.svg" alt="Beta zero equals mean y minus beta one times mean x" />
+</p>
 
-\beta_0 = \bar{y} - \beta_1\bar{x}
+Here, x-bar and y-bar are the sample means.
 
-$
-
-Here, $\bar{x}$ and $\bar{y}$ are the sample means.
 
 ## 6. Cost function: mean squared error
 
 A common objective is **Mean Squared Error (MSE)**:
 
-$
+<p align="center">
+  <img src="assets/formulas/mse.svg" alt="Mean squared error is one over n times the sum of squared residuals" />
+</p>
 
-\boxed{MSE = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}
+For the linear model, the cost as a function of the intercept and slope is:
 
-$
-
-For the model $\hat{y}=\beta_0+\beta_1x$:
-
-$
-
-J(\beta_0,\beta_1)=\frac{1}{n}\sum_{i=1}^{n}
-\left(y_i-(\beta_0+\beta_1x_i)\right)^2
-
-$
+<p align="center">
+  <img src="assets/formulas/cost-function.svg" alt="Mean squared error cost function for beta zero and beta one" />
+</p>
 
 The training process seeks coefficient values that make this cost small.
 
 **Why square the errors?** Squaring gives a smooth, differentiable objective, prevents positive and negative errors from cancelling, and gives greater weight to large errors. A limitation is that outliers can have a strong influence.
 
+
 ## 7. Gradient descent
 
 Gradient descent is an iterative optimization method. It starts with initial coefficient values and repeatedly moves them in the direction that decreases the cost.
 
-For MSE with one feature:
+For MSE with one feature, the two partial derivatives are:
 
-$
+**Gradient for the intercept:**
 
-\frac{\partial J}{\partial \beta_0}
-= -\frac{2}{n}\sum_i(y_i-\hat{y}_i)
+<p align="center">
+  <img src="assets/formulas/gradient-beta0.svg" alt="Partial derivative of cost with respect to beta zero" />
+</p>
 
-$
+**Gradient for the slope:**
 
-$
-
-\frac{\partial J}{\partial \beta_1}
-= -\frac{2}{n}\sum_i x_i(y_i-\hat{y}_i)
-
-$
+<p align="center">
+  <img src="assets/formulas/gradient-beta1.svg" alt="Partial derivative of cost with respect to beta one" />
+</p>
 
 Update both coefficients:
 
-$
+<p align="center">
+  <img src="assets/formulas/gradient-update.svg" alt="Gradient descent update rules for beta zero and beta one" />
+</p>
 
-\beta_0 \leftarrow \beta_0 - \alpha\frac{\partial J}{\partial\beta_0}
-\qquad
-\beta_1 \leftarrow \beta_1 - \alpha\frac{\partial J}{\partial\beta_1}
-
-$
-
-$\alpha$ is the **learning rate**.
+Here, **α (alpha)** is the learning rate.
 
 - Too small: learning can be very slow.
 - Too large: updates can overshoot or diverge.
 - A sensible value: cost generally decreases and eventually stabilizes.
 
 The runnable script includes a from-scratch gradient-descent implementation so you can compare it with scikit-learn's fitted model.
+
 
 ## 8. Build the model with Python
 
@@ -277,33 +254,21 @@ See the complete script for data validation, plotting, reproducibility, and metr
 
 Do not rely on a plot or a single metric. Use multiple metrics and inspect the errors.
 
-| Metric | Formula / interpretation | Better value |
+| Metric | Interpretation | Better value |
 |---|---|---|
 | MAE | Mean absolute prediction error | Lower |
 | MSE | Mean squared prediction error | Lower |
 | RMSE | Square root of MSE; same unit as target | Lower |
 | R² | Relative fit compared with predicting the target mean | Usually closer to 1, but context matters |
 
-$
+The three common regression metrics are summarized below:
 
-MAE=\frac{1}{n}\sum_i|y_i-\hat y_i|
-
-$
-
-$
-
-RMSE=\sqrt{\frac{1}{n}\sum_i(y_i-\hat y_i)^2}
-
-$
-
-$
-
-R^2=1-\frac{\sum_i(y_i-\hat y_i)^2}
-{\sum_i(y_i-\bar y)^2}
-
-$
+<p align="center">
+  <img src="assets/formulas/metrics.svg" alt="Formulas for mean absolute error, root mean squared error, and R squared" />
+</p>
 
 **Important:** R² can be negative on test data when the model performs worse than the baseline that predicts the training-target mean. A high R² does not prove causality, fairness, or that the model will generalize to every population.
+
 
 ## 10. Residual analysis and assumptions
 
@@ -326,23 +291,16 @@ These are modelling assumptions and diagnostics, not automatic guarantees. For p
 
 ## 11. Simple vs. multiple linear regression
 
-**Simple linear regression** uses one feature:
-
-$
-
-\hat y=\beta_0+\beta_1x_1
-
-$
+**Simple linear regression** uses one feature. Its equation is shown in the mathematical model above.
 
 **Multiple linear regression** uses two or more features:
 
-$
-
-\hat y=\beta_0+\beta_1x_1+\beta_2x_2+\cdots+\beta_px_p
-
-$
+<p align="center">
+  <img src="assets/formulas/multiple-regression.svg" alt="Predicted y equals beta zero plus beta one x one plus beta two x two through beta p x p" />
+</p>
 
 Example house-price features could include floor area, number of bedrooms, and building age. Coefficients describe the model's conditional linear relationship while holding other included features fixed; they should not automatically be interpreted causally.
+
 
 ## 12. Common mistakes
 

@@ -77,31 +77,37 @@ The line does not need to pass through every point. It aims to minimize a define
 
 For one input feature, the model is:
 
-\[
+$
+
 \boxed{\hat{y} = \beta_0 + \beta_1 x}
-\]
+
+$
 
 | Symbol | Meaning |
 |---|---|
-| \(x\) | Input feature (for example, study hours) |
-| \(y\) | Actual target value |
-| \(\hat{y}\) | Predicted target value |
-| \(\beta_0\) | Intercept: predicted value when \(x=0\) |
-| \(\beta_1\) | Slope: expected change in prediction for a one-unit increase in \(x\) |
+| $x$ | Input feature (for example, study hours) |
+| $y$ | Actual target value |
+| $\hat{y}$ | Predicted target value |
+| $\beta_0$ | Intercept: predicted value when $x=0$ |
+| $\beta_1$ | Slope: expected change in prediction for a one-unit increase in $x$ |
 
 ### A small numerical example
 
 Suppose a fitted model is:
 
-\[
+$
+
 \hat{y} = 42 + 5.2x
-\]
+
+$
 
 For a student who studies for 6 hours:
 
-\[
+$
+
 \hat{y} = 42 + 5.2(6) = 73.2
-\]
+
+$
 
 The model predicts a score of **73.2**. This is a prediction, not a guarantee or a causal claim.
 
@@ -143,44 +149,60 @@ The values are illustrative and created for learning. They do not represent real
 
 For every observation, the model produces a prediction. The vertical difference between the actual value and predicted value is called a **residual**:
 
-\[
+$
+
 e_i = y_i - \hat{y}_i
-\]
+
+$
 
 The least-squares method chooses the intercept and slope that minimize the sum of squared residuals:
 
-\[
+$
+
 \boxed{SSE = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2}
-\]
+
+$
 
 Squaring makes negative and positive errors contribute positively and penalizes larger errors more strongly.
 
+![Best-fit line showing observed points, predictions, and vertical residuals](assets/least-squares-residuals.svg)
+
+*Each vertical dashed segment is a residual: actual value minus the line's predicted value. Least squares chooses the line that minimizes the sum of squared residuals.*
+
 For simple linear regression with an intercept, the ordinary least-squares estimates can be written as:
 
-\[
+$
+
 \beta_1 = \frac{\sum_i(x_i-\bar{x})(y_i-\bar{y})}{\sum_i(x_i-\bar{x})^2}
-\]
 
-\[
+$
+
+$
+
 \beta_0 = \bar{y} - \beta_1\bar{x}
-\]
 
-Here, \(\bar{x}\) and \(\bar{y}\) are the sample means.
+$
+
+Here, $\bar{x}$ and $\bar{y}$ are the sample means.
 
 ## 6. Cost function: mean squared error
 
 A common objective is **Mean Squared Error (MSE)**:
 
-\[
+$
+
 \boxed{MSE = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}
-\]
 
-For the model \(\hat{y}=\beta_0+\beta_1x\):
+$
 
-\[
+For the model $\hat{y}=\beta_0+\beta_1x$:
+
+$
+
 J(\beta_0,\beta_1)=\frac{1}{n}\sum_{i=1}^{n}
 \left(y_i-(\beta_0+\beta_1x_i)\right)^2
-\]
+
+$
 
 The training process seeks coefficient values that make this cost small.
 
@@ -192,25 +214,31 @@ Gradient descent is an iterative optimization method. It starts with initial coe
 
 For MSE with one feature:
 
-\[
+$
+
 \frac{\partial J}{\partial \beta_0}
 = -\frac{2}{n}\sum_i(y_i-\hat{y}_i)
-\]
 
-\[
+$
+
+$
+
 \frac{\partial J}{\partial \beta_1}
 = -\frac{2}{n}\sum_i x_i(y_i-\hat{y}_i)
-\]
+
+$
 
 Update both coefficients:
 
-\[
+$
+
 \beta_0 \leftarrow \beta_0 - \alpha\frac{\partial J}{\partial\beta_0}
 \qquad
 \beta_1 \leftarrow \beta_1 - \alpha\frac{\partial J}{\partial\beta_1}
-\]
 
-\(\alpha\) is the **learning rate**.
+$
+
+$\alpha$ is the **learning rate**.
 
 - Too small: learning can be very slow.
 - Too large: updates can overshoot or diverge.
@@ -256,18 +284,24 @@ Do not rely on a plot or a single metric. Use multiple metrics and inspect the e
 | RMSE | Square root of MSE; same unit as target | Lower |
 | R² | Relative fit compared with predicting the target mean | Usually closer to 1, but context matters |
 
-\[
+$
+
 MAE=\frac{1}{n}\sum_i|y_i-\hat y_i|
-\]
 
-\[
+$
+
+$
+
 RMSE=\sqrt{\frac{1}{n}\sum_i(y_i-\hat y_i)^2}
-\]
 
-\[
+$
+
+$
+
 R^2=1-\frac{\sum_i(y_i-\hat y_i)^2}
 {\sum_i(y_i-\bar y)^2}
-\]
+
+$
 
 **Important:** R² can be negative on test data when the model performs worse than the baseline that predicts the training-target mean. A high R² does not prove causality, fairness, or that the model will generalize to every population.
 
@@ -294,15 +328,19 @@ These are modelling assumptions and diagnostics, not automatic guarantees. For p
 
 **Simple linear regression** uses one feature:
 
-\[
+$
+
 \hat y=\beta_0+\beta_1x_1
-\]
+
+$
 
 **Multiple linear regression** uses two or more features:
 
-\[
+$
+
 \hat y=\beta_0+\beta_1x_1+\beta_2x_2+\cdots+\beta_px_p
-\]
+
+$
 
 Example house-price features could include floor area, number of bedrooms, and building age. Coefficients describe the model's conditional linear relationship while holding other included features fixed; they should not automatically be interpreted causally.
 

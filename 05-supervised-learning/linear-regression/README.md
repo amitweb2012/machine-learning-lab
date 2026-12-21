@@ -139,6 +139,211 @@ The values are illustrative and created for learning. They do not represent real
 
 ## 5. How does the best-fit line work?
 
+
+### Step-by-step: how to draw the best-fit line
+
+A **best-fit line** is a straight line that represents the overall trend in a scatter plot. In ordinary least-squares linear regression, it is the line that minimizes the sum of squared vertical residuals.
+
+#### Step 1 — Collect paired observations
+
+You need two numerical columns:
+
+- **X (independent variable):** the input or feature.
+- **Y (dependent variable):** the actual outcome or target.
+
+For a small worked example, use these five observations:
+
+| X | Y |
+|---:|---:|
+| 1 | 2 |
+| 2 | 3 |
+| 3 | 5 |
+| 4 | 4 |
+| 5 | 6 |
+
+Each row is one point: (1, 2), (2, 3), and so on.
+
+#### Step 2 — Draw the scatter plot
+
+1. Draw a horizontal X-axis and a vertical Y-axis.
+2. Choose a sensible scale for each axis. Here, both axes can run from 0 to 7.
+3. Plot each pair as a dot. Do not connect the dots.
+4. Look for the overall pattern. These observations show a positive trend: larger X values generally go with larger Y values.
+
+#### Step 3 — Calculate the mean of X and Y
+
+The least-squares line with an intercept passes through the point (mean X, mean Y).
+
+```text
+Mean X = (1 + 2 + 3 + 4 + 5) / 5 = 3
+Mean Y = (2 + 3 + 5 + 4 + 6) / 5 = 4
+```
+
+So the line must pass through **(3, 4)**.
+
+#### Step 4 — Calculate the slope (β₁)
+
+The slope tells us how much the predicted Y changes when X increases by one unit.
+
+Use the least-squares formula:
+
+```text
+β₁ = Σ[(xᵢ − x̄)(yᵢ − ȳ)] / Σ[(xᵢ − x̄)²]
+```
+
+Calculate the columns:
+
+| X | Y | X − 3 | Y − 4 | (X − 3)(Y − 4) | (X − 3)² |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 2 | -2 | -2 | 4 | 4 |
+| 2 | 3 | -1 | -1 | 1 | 1 |
+| 3 | 5 | 0 | 1 | 0 | 0 |
+| 4 | 4 | 1 | 0 | 0 | 1 |
+| 5 | 6 | 2 | 2 | 4 | 4 |
+| **Sum** | | | | **9** | **10** |
+
+Therefore:
+
+```text
+β₁ = 9 / 10 = 0.9
+```
+
+The fitted line rises by 0.9 Y units for every one-unit increase in X.
+
+#### Step 5 — Calculate the intercept (β₀)
+
+Use the mean point and the slope:
+
+```text
+β₀ = ȳ − β₁x̄
+   = 4 − (0.9 × 3)
+   = 1.3
+```
+
+#### Step 6 — Write the best-fit line equation
+
+Substitute the intercept and slope into the linear model:
+
+```text
+Predicted Y = β₀ + β₁X
+Predicted Y = 1.3 + 0.9X
+```
+
+This is the least-squares best-fit line for the five example points.
+
+#### Step 7 — Calculate predicted values and residuals
+
+Put each X value into the equation. A residual is actual Y minus predicted Y.
+
+| X | Actual Y | Predicted Y = 1.3 + 0.9X | Residual = actual − predicted |
+|---:|---:|---:|---:|
+| 1 | 2 | 2.2 | -0.2 |
+| 2 | 3 | 3.1 | -0.1 |
+| 3 | 5 | 4.0 | 1.0 |
+| 4 | 4 | 4.9 | -0.9 |
+| 5 | 6 | 5.8 | 0.2 |
+
+A positive residual means the point is above the line; a negative residual means it is below the line.
+
+#### Step 8 — Check the squared error
+
+Square each residual and add the results:
+
+```text
+SSE = (-0.2)² + (-0.1)² + (1.0)² + (-0.9)² + (0.2)²
+    = 0.04 + 0.01 + 1.00 + 0.81 + 0.04
+    = 1.90
+```
+
+The least-squares method selects the slope and intercept that make this sum as small as possible. Do not choose a line just because it looks visually close.
+
+#### Step 9 — Draw the line on the scatter plot
+
+To draw the line by hand, calculate two predicted points at the ends of the X range. For example:
+
+- At X = 1, predicted Y = 2.2.
+- At X = 5, predicted Y = 5.8.
+
+Mark (1, 2.2) and (5, 5.8), then draw a straight line through them. The line should also pass through the mean point (3, 4). Keep the original observed dots visible so you can compare them with the fitted line.
+
+#### Mermaid diagram — best-fit line workflow
+
+The following diagram summarizes the full process from raw observations to the fitted line:
+
+```mermaid
+flowchart TD
+    A([Start: paired X and Y data]) --> B[Plot observations on a scatter plot]
+    B --> C[Calculate mean X and mean Y]
+    C --> D[Calculate slope beta 1]
+    D --> E[Calculate intercept beta 0]
+    E --> F[Build equation: predicted Y = beta 0 + beta 1 X]
+    F --> G[Calculate predicted Y for each X]
+    G --> H[Calculate residuals: actual Y - predicted Y]
+    H --> I[Square residuals and calculate SSE]
+    I --> J{Is SSE minimized?}
+    J -- No --> K[Adjust slope and intercept]
+    K --> F
+    J -- Yes --> L[Draw and inspect the best-fit line]
+    L --> M([End])
+```
+
+#### Python example — draw the best-fit line
+
+This example calculates the coefficients with the formulas above, plots the observed points, and draws the fitted line. Install the dependencies with `pip install numpy matplotlib`.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Step 1: observed data
+x = np.array([1, 2, 3, 4, 5], dtype=float)
+y = np.array([2, 3, 5, 4, 6], dtype=float)
+
+# Step 2: calculate means
+x_mean = np.mean(x)
+y_mean = np.mean(y)
+
+# Step 3: calculate slope and intercept
+slope = np.sum((x - x_mean) * (y - y_mean)) / np.sum((x - x_mean) ** 2)
+intercept = y_mean - slope * x_mean
+
+# Step 4: calculate predictions and sum of squared errors
+y_pred = intercept + slope * x
+residuals = y - y_pred
+sse = np.sum(residuals ** 2)
+
+print(f"Slope: {slope:.2f}")
+print(f"Intercept: {intercept:.2f}")
+print(f"Best-fit equation: y = {intercept:.2f} + {slope:.2f}x")
+print(f"Sum of squared errors: {sse:.2f}")
+
+# Step 5: create points along the line for a smooth plot
+x_line = np.linspace(x.min(), x.max(), 100)
+y_line = intercept + slope * x_line
+
+# Step 6: plot observations and fitted line
+plt.scatter(x, y, label="Observed data")
+plt.plot(x_line, y_line, label="Best-fit line")
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.title("Drawing the Least-Squares Best-Fit Line")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+```
+
+Expected coefficient output:
+
+```text
+Slope: 0.90
+Intercept: 1.30
+Best-fit equation: y = 1.30 + 0.90x
+Sum of squared errors: 1.90
+```
+
+**Remember:** a best-fit line does not have to pass through every observation. It balances the vertical errors so that their squared total is minimized. The fitted line describes the trend in the data; it does not by itself prove that X causes Y.
+
 For every observation, the model produces a prediction. The vertical difference between the actual value and predicted value is called a **residual**:
 
 <p align="center">

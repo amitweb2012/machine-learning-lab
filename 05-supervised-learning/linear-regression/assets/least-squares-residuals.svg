@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-labelledby="title desc">
+<title id="title">Least-squares regression and residuals</title>
+<desc id="desc">A scatter plot with a best-fit line and vertical dashed residual segments from observations to predictions.</desc>
+<rect width="1000" height="560" rx="24" fill="#f8fafc"/>
+<text x="500" y="48" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#0f172a">How the least-squares line fits the data</text>
+<g stroke="#cbd5e1" stroke-width="1"><path d="M120 100V450H900"/><path d="M120 380H900M120 310H900M120 240H900M120 170H900"/></g>
+<g font-family="Arial,sans-serif" font-size="16" fill="#475569"><text x="510" y="510" text-anchor="middle">Input feature (x)</text><text transform="translate(48 280) rotate(-90)" text-anchor="middle">Target value (y)</text><text x="120" y="475" text-anchor="middle">0</text><text x="900" y="475" text-anchor="middle">10</text></g>
+<path d="M150 410 L850 135" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+<g stroke="#ea580c" stroke-width="3" stroke-dasharray="8 7" opacity=".95">
+<path d="M210 360V386"/><path d="M300 330V350"/><path d="M390 300V315"/><path d="M480 280V278"/><path d="M570 220V243"/><path d="M660 205V207"/><path d="M750 150V172"/><path d="M825 125V145"/>
+</g>
+<g fill="#0f766e" stroke="#ffffff" stroke-width="3"><circle cx="210" cy="360" r="9"/><circle cx="300" cy="330" r="9"/><circle cx="390" cy="300" r="9"/><circle cx="480" cy="280" r="9"/><circle cx="570" cy="220" r="9"/><circle cx="660" cy="205" r="9"/><circle cx="750" cy="150" r="9"/><circle cx="825" cy="125" r="9"/></g>
+<g font-family="Arial,sans-serif" font-size="17"><line x1="635" y1="535" x2="680" y2="535" stroke="#2563eb" stroke-width="5"/><text x="690" y="541" fill="#334155">Best-fit line</text><circle cx="820" cy="535" r="7" fill="#0f766e"/><text x="835" y="541" fill="#334155">Observed point</text><line x1="120" y1="535" x2="165" y2="535" stroke="#ea580c" stroke-width="3" stroke-dasharray="7 6"/><text x="175" y="541" fill="#334155">Residual</text></g>
+<text x="500" y="85" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#64748b">Illustrative data — residuals are vertical distances from each point to its prediction</text>
+</svg>

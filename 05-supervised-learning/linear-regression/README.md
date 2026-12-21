@@ -36,13 +36,16 @@ By the end of this lesson, you will be able to:
 5. [How does the best-fit line work?](#5-how-does-the-best-fit-line-work)
 6. [Cost function: mean squared error](#6-cost-function-mean-squared-error)
 7. [Gradient descent](#7-gradient-descent)
-8. [Build the model with Python](#8-build-the-model-with-python)
-9. [Evaluate the model](#9-evaluate-the-model)
-10. [Residual analysis and assumptions](#10-residual-analysis-and-assumptions)
-11. [Simple vs. multiple linear regression](#11-simple-vs-multiple-linear-regression)
-12. [Common mistakes](#12-common-mistakes)
-13. [Practice exercises](#13-practice-exercises)
-14. [Run locally](#14-run-locally)
+8. [Global minimum](#8-global-minimum)
+9. [Learning rate: why it matters and how to choose it](#9-learning-rate-why-it-matters-and-how-to-choose-it)
+10. [Convergence theorem and repeated updates](#10-convergence-theorem-and-repeated-updates)
+11. [Build the model with Python](#11-build-the-model-with-python)
+12. [Evaluate the model](#12-evaluate-the-model)
+13. [Residual analysis and assumptions](#13-residual-analysis-and-assumptions)
+14. [Simple vs. multiple linear regression](#14-simple-vs-multiple-linear-regression)
+15. [Common mistakes](#15-common-mistakes)
+16. [Practice exercises](#16-practice-exercises)
+17. [Run locally](#17-run-locally)
 
 ---
 
@@ -223,7 +226,98 @@ Here, **α (alpha)** is the learning rate.
 The runnable script includes a from-scratch gradient-descent implementation so you can compare it with scikit-learn's fitted model.
 
 
-## 8. Build the model with Python
+## 8. Global minimum
+
+A **minimum** is a point where a function has a low value compared with nearby points. A **global minimum** is the lowest value the function can attain over its entire allowed parameter space. A **local minimum** is only the lowest point within a nearby region.
+
+For linear regression trained with mean squared error (MSE), the cost function is a convex quadratic function of the coefficients. Its surface is bowl-shaped (or flat in some directions). Therefore, any local minimum is also a global minimum.
+
+<details>
+<summary>Why is the MSE objective convex?</summary>
+
+For a design matrix X and coefficient vector β, the MSE is a quadratic function of β. Its Hessian matrix is proportional to XᵀX. For any vector v:
+
+`vᵀ Xᵀ X v = ||Xv||² ≥ 0`
+
+So the Hessian is positive semidefinite, which means the cost is convex. If the features are linearly independent (full column rank), the Hessian is positive definite and the minimizer is unique. If not, multiple coefficient vectors can produce the same minimum predictions and cost.
+
+</details>
+
+**Important distinction:** the global minimum is a property of the objective function and the training data. Gradient descent is an algorithm that attempts to reach it; choosing a suitable learning rate and meeting the convergence conditions matter.
+
+## 9. Learning rate: why it matters and how to choose it
+
+The **learning rate**, written as `α` (alpha), controls the size of each coefficient update in gradient descent.
+
+Think of walking downhill toward the bottom of a bowl:
+
+- A very small step makes progress, but it may take many iterations.
+- A very large step can jump over the bottom, bounce from side to side, or move farther uphill.
+- A suitable step makes the cost decrease steadily and reach a stable value.
+
+The update rule is shown above. We subtract a scaled gradient to move in the direction that reduces the cost.
+
+### Why use a learning rate?
+
+The gradient tells us the direction of steepest increase. We subtract a scaled gradient to move in the direction that reduces the cost. The learning rate scales that movement. Without it, we would not control how aggressively the parameters change on each iteration.
+
+### What happens when the value is too small or too large?
+
+| Learning-rate choice | Typical behaviour | What you may observe |
+|---|---|---|
+| Too small | Tiny parameter updates | Cost decreases very slowly; many iterations are needed |
+| Reasonable | Controlled updates | Cost usually decreases and settles |
+| Too large | Oversized updates | Cost may oscillate, increase, or become `NaN` / infinite |
+
+### How should you choose the value?
+
+There is no single best learning rate for every dataset. It depends on feature scales, the shape of the cost function, and the optimization method.
+
+1. **Scale your features.** Standardize or normalize features when their numeric ranges differ greatly. This often makes optimization easier.
+2. **Try a small range of values.** For example, experiment with `0.1`, `0.01`, `0.001`, and `0.0001`. These are starting points, not universal recommendations.
+3. **Track the cost.** Record MSE after each iteration. A stable decrease is a useful sign; repeated increases or oscillation suggest the rate may be too high.
+4. **Use a stopping rule.** Stop after a maximum number of iterations or when the cost improvement becomes smaller than a chosen tolerance.
+5. **Keep the best validated setting.** Compare convergence speed and final cost; do not select a rate only because it is numerically small.
+
+For a quadratic MSE objective with Hessian H, a standard sufficient condition for fixed-step gradient descent convergence is:
+
+`0 < α < 2 / L`
+
+where `L` is the largest eigenvalue of H (the gradient's Lipschitz constant). The exact scaling of H depends on how the cost is defined. This bound is theoretical; in practice, feature scaling and monitoring the cost are still important.
+
+## 10. Convergence theorem and repeated updates
+
+The phrase **convergence** means that repeated updates approach a stable solution. In gradient descent, we repeatedly calculate the gradient and update the coefficients:
+
+1. Choose initial values for the intercept and slope.
+2. Calculate predictions and the current cost.
+3. Calculate the gradient of the cost.
+4. Update the coefficients using the learning rate.
+5. Repeat until the stopping condition is met.
+
+### Gradient descent convergence result (convex, smooth case)
+
+For a differentiable convex cost function whose gradient is `L`-Lipschitz continuous, gradient descent with a constant learning rate satisfying `0 < α < 2/L` converges in objective value to the global minimum. With a suitable step size such as `α ≤ 1/L`, the objective values do not increase, and the gradient approaches zero under the standard assumptions.
+
+For linear regression with MSE, the cost is convex and quadratic, so this result applies. If the design matrix is rank-deficient, the minimum cost is still reachable, but the coefficient vector may not be unique.
+
+**What this theorem does not promise:**
+
+- It does not say every arbitrary learning rate will converge.
+- It does not guarantee a fixed number of iterations is enough for a desired accuracy.
+- It does not remove the need to scale features or check numerical stability.
+- It does not imply that the model is accurate on unseen data; convergence only concerns minimizing the training objective.
+
+### Practical convergence checks
+
+- Plot cost against iteration. It should generally move downward for a suitable fixed learning rate.
+- Check whether the absolute change in cost is below a tolerance for several consecutive iterations.
+- Check that coefficients and cost remain finite.
+- Set a maximum iteration count so training cannot run forever.
+
+A small cost change can mean the algorithm has converged, but it can also mean the learning rate is too small. Consider both cost progress and gradient size.
+
+## 11. Build the model with Python
 
 The main implementation is in `linear_regression.py`. It:
 
@@ -250,7 +344,7 @@ print("Slope:", model.coef_[0])
 
 See the complete script for data validation, plotting, reproducibility, and metric calculations.
 
-## 9. Evaluate the model
+## 12. Evaluate the model
 
 Do not rely on a plot or a single metric. Use multiple metrics and inspect the errors.
 
@@ -270,7 +364,7 @@ The three common regression metrics are summarized below:
 **Important:** R² can be negative on test data when the model performs worse than the baseline that predicts the training-target mean. A high R² does not prove causality, fairness, or that the model will generalize to every population.
 
 
-## 10. Residual analysis and assumptions
+## 13. Residual analysis and assumptions
 
 A residual plot shows residuals against fitted values. Ideally, residuals are scattered around zero without a clear curve or funnel shape.
 
@@ -289,7 +383,7 @@ Check these conditions when interpreting ordinary least squares:
 
 These are modelling assumptions and diagnostics, not automatic guarantees. For prediction, validate on data representative of the future use case.
 
-## 11. Simple vs. multiple linear regression
+## 14. Simple vs. multiple linear regression
 
 **Simple linear regression** uses one feature. Its equation is shown in the mathematical model above.
 
@@ -302,7 +396,7 @@ These are modelling assumptions and diagnostics, not automatic guarantees. For p
 Example house-price features could include floor area, number of bedrooms, and building age. Coefficients describe the model's conditional linear relationship while holding other included features fixed; they should not automatically be interpreted causally.
 
 
-## 12. Common mistakes
+## 15. Common mistakes
 
 - **Data leakage:** fitting preprocessing or selecting features using test data.
 - **Evaluating only on training data:** training performance does not estimate performance on unseen data.
@@ -312,7 +406,7 @@ Example house-price features could include floor area, number of bedrooms, and b
 - **Using R² alone:** always inspect error size, residuals, and the use-case baseline.
 - **Assuming every relationship is linear:** use residuals and domain knowledge to check this.
 
-## 13. Practice exercises
+## 16. Practice exercises
 
 ### Beginner
 
@@ -335,7 +429,7 @@ Example house-price features could include floor area, number of bedrooms, and b
 
 Use a house-price dataset. Create a reproducible train/test split, inspect missing values, build a baseline, train a multiple linear regression model, analyze residuals, and explain limitations in a short report.
 
-## 14. Run locally
+## 17. Run locally
 
 ### Requirements
 

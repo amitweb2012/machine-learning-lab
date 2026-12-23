@@ -14,5 +14,9 @@ authors = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = [
+  "tests",
+  "05-supervised-learning/linear-regression/tests",
+]
+pythonpath = ["05-supervised-learning/linear-regression"]
 addopts = "-q"

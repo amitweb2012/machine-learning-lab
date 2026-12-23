@@ -23,6 +23,7 @@ dist/
 # Synthetic student EDA input and generated output
 !student-performance-eda/data/student_performance.csv
 !student-performance-eda/data/processed/student_performance_eda_cleaned.csv
+!05-supervised-learning/linear-regression/data/student_performance_eda_cleaned.csv
 
 # Model artifacts
 *.pkl

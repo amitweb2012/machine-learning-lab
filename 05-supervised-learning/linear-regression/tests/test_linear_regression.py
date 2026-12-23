@@ -1,26 +1,27 @@
 import numpy as np
-import pandas as pd
 import pytest
 
+import linear_regression
 from gradient_descent import fit_gradient_descent
-from linear_regression import load_data, train_and_evaluate
 
 
 def test_dataset_has_expected_columns_and_rows():
-    frame = load_data()
+    frame = linear_regression.load_data()
     assert len(frame) == 12
     assert {"study_hours", "exam_score"}.issubset(frame.columns)
 
 
 def test_model_learns_positive_relationship():
-    frame = load_data()
-    model, *_ = train_and_evaluate(frame)
+    model, *_ = linear_regression.train_and_evaluate(
+        linear_regression.load_data()
+    )
     assert model.coef_[0] > 0
 
 
 def test_predictions_have_finite_metrics():
-    frame = load_data()
-    *_, metrics = train_and_evaluate(frame)
+    *_, metrics = linear_regression.train_and_evaluate(
+        linear_regression.load_data()
+    )
     assert all(np.isfinite(value) for value in metrics.values())
 
 

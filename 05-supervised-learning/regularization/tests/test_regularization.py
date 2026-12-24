@@ -40,3 +40,23 @@ def test_invalid_alpha_is_rejected_by_sklearn_when_fitting():
     model = build_pipeline(Ridge(alpha=-1.0))
     with pytest.raises(ValueError):
         evaluate(model, X_train, X_test, y_train, y_test)
+
+
+def test_regularized_models_keep_two_predictors():
+    X, y = load_data()
+    assert list(X.columns) == ["study_hours", "attendance"]
+
+
+def test_lasso_exposes_coefficient_vector_for_feature_inspection():
+    X, y = load_data()
+    X_train, X_test, y_train, y_test = split_data(X, y)
+    results = evaluate(
+        build_pipeline(Lasso(alpha=0.1, max_iter=100_000)),
+        X_train,
+        X_test,
+        y_train,
+        y_test,
+    )
+    coefficients = results["model"].named_steps["regressor"].coef_
+    assert coefficients.shape == (2,)
+    assert np.isfinite(coefficients).all()

@@ -63,7 +63,7 @@ def load_data(path: Path = DATA_PATH) -> tuple[pd.DataFrame, pd.Series]:
     if len(selected) < 6:\n        raise ValueError("At least six observations are required for a 70/30 train/test split and 3-fold CV.")\n    if len(selected) < CV_SPLITS:
         raise ValueError(f"At least {CV_SPLITS} rows are required for cross-validation.")
 
-    return selected[FEATURES], selected[TARGET]
+    return selected[["study_hours", "attendance"]], selected[TARGET]
 
 
 def build_pipeline(estimator) -> Pipeline:

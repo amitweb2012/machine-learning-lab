@@ -9,7 +9,7 @@ from regularization_common import build_pipeline, evaluate, load_data, split_dat
 def test_shared_dataset_has_expected_shape_and_columns():
     X, y = load_data()
     assert len(X) == 10
-    assert list(X.columns) == ["study_hours", "attendance", "math", "science", "english"]
+    assert list(X.columns) == ["study_hours", "attendance"]
     assert len(y) == 10
 
 

@@ -13,7 +13,7 @@ Features:
 8. Generate regression and residual plots
 
 Run:
-    python linear_regression.py
+    python linear_regression_student.py
 """
 
 from pathlib import Path

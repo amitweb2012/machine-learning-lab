@@ -66,7 +66,6 @@ def load_data(path: Path = DATA_PATH) -> tuple[pd.DataFrame, pd.Series]:
         raise ValueError(
             "At least six observations are required for a 70/30 split and 3-fold CV."
         )
-        raise ValueError(f"At least {CV_SPLITS} rows are required for cross-validation.")
 
     return selected[["study_hours", "attendance"]], selected[TARGET]
 

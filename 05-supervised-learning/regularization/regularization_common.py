@@ -34,7 +34,7 @@ DATA_PATH = (
 )
 OUTPUT_DIR = BASE_DIR / "outputs"
 
-FEATURES = ["study_hours", "attendance", "math", "science", "english"]
+FEATURES = ["study_hours", "attendance"]
 TARGET = "average_marks"
 TEST_SIZE = 0.30
 RANDOM_STATE = 42

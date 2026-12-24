@@ -46,6 +46,7 @@ By the end of this lesson, you will be able to:
 15. [Common mistakes](#15-common-mistakes)
 16. [Practice exercises](#16-practice-exercises)
 17. [Run locally](#17-run-locally)
+18. [Project examples and Adjusted R-squared](#18-project-examples-and-adjusted-r-squared)
 
 ---
 
@@ -702,3 +703,124 @@ linear-regression/
 <p align="center">
   <strong>Keep learning. Keep experimenting. Build intuition one model at a time. 🚀</strong>
 </p>
+
+
+## 18. Project examples and Adjusted R-squared
+
+This directory contains a set of related exercises. Each script focuses on a different part of the linear-regression learning path.
+
+### Project catalogue
+
+| Script | Learning objective | Dataset / input | Main concepts |
+|---|---|---|---|
+| `linear_regression.py` | Predict exam scores from study hours | `data/study_hours_scores.csv` | Simple Linear Regression, train/test split, MAE, MSE, RMSE, R², baseline, LOOCV, residuals |
+| `linear_regression_student.py` | Predict average student marks from study hours | `data/student_performance_eda_cleaned.csv` | Simple Linear Regression, baseline comparison, LOOCV, prediction and residual plots |
+| `gradient_descent.py` | Fit a straight line without scikit-learn | Arrays supplied to `fit_gradient_descent()` | Standardization, gradients, learning rate, iterative optimization, cost history |
+| `adjusted_r2_multiple_regression.py` | Compare one-feature and two-feature regression | `data/student_performance_eda_cleaned.csv` | Multiple Linear Regression, R², Adjusted R², feature-count penalty, held-out metrics |
+
+### Adjusted R-squared: why and when?
+
+Ordinary R-squared measures the proportion of target variation explained by a fitted regression model. When predictors are added, ordinary R² cannot decrease on the same training observations, even if the new predictor contributes little useful information.
+
+Adjusted R-squared accounts for the number of predictors relative to the number of observations. It can increase or decrease when a feature is added.
+
+```text
+Adjusted R² = 1 - (1 - R²) × (n - 1) / (n - p - 1)
+```
+
+Where:
+
+- `R²` is the ordinary coefficient of determination.
+- `n` is the number of observations used to calculate R².
+- `p` is the number of independent variables (predictors), excluding the intercept.
+
+The calculation requires `n > p + 1`.
+
+### How the new example compares models
+
+The new script fits two models on the same training rows:
+
+**Model A — Simple Linear Regression**
+
+```text
+average_marks = intercept + b1 × study_hours
+```
+
+**Model B — Multiple Linear Regression**
+
+```text
+average_marks = intercept
+              + b1 × study_hours
+              + b2 × attendance
+```
+
+The script reports training R² and training Adjusted R² for both models. It separately reports test-set MAE, RMSE and R².
+
+**Important evaluation rule:** calculate Adjusted R² using the same training observations used to fit the model. Do not calculate it from the three-row test set in this small example. Test-set metrics estimate performance on held-out observations and should remain separate from the in-sample adjusted-fit statistic.
+
+### Why the dataset is deliberately small
+
+The included student dataset has only 10 observations. It is useful for learning the mechanics of the formula, but the results are not a reliable basis for choosing a real-world model. With so few rows, the train/test split and adjusted-fit estimates can vary substantially. Use a larger representative dataset and cross-validation for meaningful model comparison.
+
+### Run the Adjusted R-squared example
+
+From this directory:
+
+```bash
+python adjusted_r2_multiple_regression.py
+```
+
+The script creates:
+
+```text
+outputs/
+├── adjusted-r2-model-comparison.png
+└── adjusted-r2-predictions.csv
+```
+
+### Run all regression tests
+
+```bash
+pytest -q
+```
+
+The new tests check the Adjusted R² formula, invalid sample-size handling, dataset columns, finite model metrics, and the two-feature model.
+
+### Choosing evaluation metrics
+
+| Metric | Main purpose | Best use in these projects |
+|---|---|---|
+| MAE | Average absolute prediction error, in target units | Compare prediction errors |
+| MSE | Average squared error; larger errors receive more weight | Analyze squared-error cost |
+| RMSE | Square root of MSE, in target units | Interpret error magnitude |
+| R² | In-sample or held-out explained-variation score | Describe model fit; distinguish train and test |
+| Adjusted R² | R² adjusted for predictor count and sample size | Compare training fit of regression models with different numbers of predictors |
+| LOOCV MAE | Average absolute validation error across leave-one-out folds | Additional validation on small datasets, with caution |
+
+**Practical recommendation:** for the original one-feature example, MAE, RMSE and held-out R² are sufficient. Adjusted R² becomes more instructive in the multiple-regression comparison, where the number of predictors differs. It does not replace held-out evaluation or cross-validation.
+
+### Updated directory structure
+
+```text
+linear-regression/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── linear_regression.py
+├── linear_regression_student.py
+├── gradient_descent.py
+├── adjusted_r2_multiple_regression.py
+├── data/
+│   ├── study_hours_scores.csv
+│   └── student_performance_eda_cleaned.csv
+├── assets/
+│   ├── formulas/
+│   ├── least-squares-residuals.svg
+│   ├── linear-regression-fit.png
+│   └── residuals.png
+├── outputs/                 # generated locally; ignored by Git
+└── tests/
+    ├── test_linear_regression.py
+    ├── test_linear_regression_student.py
+    └── test_adjusted_r2_multiple_regression.py
+```

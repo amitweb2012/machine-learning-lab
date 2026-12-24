@@ -24,11 +24,10 @@ Predictors:
 
 - `study_hours`
 - `attendance`
-- `math`
-- `science`
-- `english`
 
 Target: `average_marks`.
+
+**Leakage note:** the source dataset's `average_marks` is calculated from subject marks. This example intentionally does not use `math`, `science`, or `english` as predictors, because those columns are inputs to the target calculation and would leak target information.
 
 The dataset contains only 10 observations. It is suitable for demonstrating the APIs and concepts, not for drawing reliable conclusions about student performance or selecting a production model. Small samples make train/test and cross-validation scores unstable.
 

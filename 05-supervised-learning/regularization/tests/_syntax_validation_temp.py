@@ -1,1 +1,0 @@
-# temporary syntax validation marker

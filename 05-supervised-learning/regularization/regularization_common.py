@@ -52,7 +52,9 @@ def load_data(path: Path = DATA_PATH) -> tuple[pd.DataFrame, pd.Series]:
     if missing:
         raise ValueError(f"Dataset is missing columns: {sorted(missing)}")
 
-    # Do not train on a target-derived input feature. The source data has\n    # an average_marks target calculated from subject marks; using math,\n    # science and english alongside average_marks would leak target inputs.\n    selected = frame[FEATURES + [TARGET]].copy()
+    # average_marks is computed from subject marks in this dataset.
+    # Exclude math, science and english to avoid target leakage.
+    selected = frame[FEATURES + [TARGET]].copy()
     for column in selected.columns:
         selected[column] = pd.to_numeric(selected[column], errors="coerce")
 
@@ -60,7 +62,10 @@ def load_data(path: Path = DATA_PATH) -> tuple[pd.DataFrame, pd.Series]:
         raise ValueError("Selected features and target contain missing or non-numeric values.")
     if not np.isfinite(selected.to_numpy(dtype=float)).all():
         raise ValueError("Selected data contains infinite values.")
-    if len(selected) < 6:\n        raise ValueError("At least six observations are required for a 70/30 train/test split and 3-fold CV.")\n    if len(selected) < CV_SPLITS:
+    if len(selected) < 6:
+        raise ValueError(
+            "At least six observations are required for a 70/30 split and 3-fold CV."
+        )
         raise ValueError(f"At least {CV_SPLITS} rows are required for cross-validation.")
 
     return selected[["study_hours", "attendance"]], selected[TARGET]
